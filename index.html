@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Eurika — Unit 4 Challenge</title>
+<style>
+:root {
+  --bg:#f5f7fb; --card:#fff; --text:#172033; --muted:#677085;
+  --line:#dfe4ee; --accent:#3b5ccc; --ok:#1a7f4b; --warn:#9a6500;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+.shell{max-width:860px;margin:0 auto;padding:24px 16px 48px}
+.header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}
+.brand{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:28px;margin:6px 0 4px}
+.sub{color:var(--muted);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 28px rgba(28,39,66,.06)}
+.hidden{display:none!important}
+.progress-wrap{margin:18px 0}
+.progress-meta{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:8px}
+.progress{height:10px;background:#e8ecf4;border-radius:999px;overflow:hidden}
+.progress>div{height:100%;background:var(--accent);width:0;transition:width .2s}
+.section-label{font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.07em}
+.question-text{font-size:22px;line-height:1.35;margin:12px 0 20px}
+.options{display:grid;gap:10px}
+.option{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:13px 14px;cursor:pointer}
+.option:hover{border-color:#aeb9d9}
+.option input{margin-top:3px}
+.text-answer{width:100%;font-size:18px;padding:13px;border:1px solid var(--line);border-radius:10px}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer}
+.primary{background:var(--accent);color:white}
+.secondary{background:#e9edf7;color:#24304d}
+.danger{background:#f2e9e9;color:#7b2525}
+.small{padding:9px 13px;font-size:14px}
+.status{font-size:14px;color:var(--muted);margin-top:10px}
+.reading-box{background:#f8f9fc;border:1px solid var(--line);border-radius:12px;padding:16px;line-height:1.55;margin-bottom:18px}
+.order-list{display:grid;gap:10px}
+.order-row{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center}
+.order-row select{padding:10px;border:1px solid var(--line);border-radius:8px}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.metric{border:1px solid var(--line);border-radius:12px;padding:14px}
+.metric strong{display:block;font-size:24px;margin-top:4px}
+.review-item{border-top:1px solid var(--line);padding:14px 0}
+.review-item:first-child{border-top:0}
+.correct{color:var(--ok)}
+.wrong{color:#b3261e}
+.notice{padding:12px 14px;border-radius:10px;background:#fff8df;color:#604600;margin:12px 0}
+input[type=text]{outline:none}
+input[type=text]:focus, select:focus{border-color:var(--accent)}
+
+.word-bank{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.word-chip{background:#eef2fb;border:1px solid var(--line);border-radius:999px;padding:9px 12px;cursor:pointer}
+.word-chip.used{opacity:.35}
+.sentence-builder{min-height:56px;border:1px dashed #aeb9d9;border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.builder-chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 12px;cursor:pointer}
+.prefix{font-weight:700;margin-bottom:10px}
+
+@media (max-width:600px){
+  h1{font-size:23px} .question-text{font-size:19px}
+  .card{padding:17px} .shell{padding-top:14px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="header">
+    <div>
+      <div class="brand">Eurika Beta Test #1</div>
+      <h1>Focus 3 — Unit 4 Challenge</h1>
+      <p class="sub">50 questions · about 35–40 minutes</p>
+    </div>
+    <button class="secondary small" id="resetTop">Reset</button>
+  </div>
+
+  <section id="startScreen" class="card">
+    <h2>Before you start</h2>
+    <p>Your progress is saved automatically in this browser. You can close the tab and continue later on the same device and in the same browser.</p>
+    <label for="studentName"><strong>Your name</strong></label>
+    <input id="studentName" class="text-answer" type="text" placeholder="Enter your name" autocomplete="name" />
+    <div id="resumeNotice" class="notice hidden"></div>
+    <div class="actions">
+      <span></span>
+      <button id="startBtn" class="primary">Start test</button>
+    </div>
+  </section>
+
+  <section id="testScreen" class="hidden">
+    <div class="progress-wrap">
+      <div class="progress-meta"><span id="counter"></span><span id="saveStatus">Saved</span></div>
+      <div class="progress"><div id="progressBar"></div></div>
+    </div>
+
+    <div class="card">
+      <div id="readingText" class="reading-box hidden">
+<h3>Opening a restaurant: what should you consider?</h3>
+<p>The writer had dreamed of becoming a chef since childhood and spent a lot of time cooking with his grandmother. Later, after several stressful and badly paid restaurant jobs, he changed his plans and decided to open a place of his own. Some people warned him that the idea was too risky because many restaurants already operated in his area.</p>
+<p>His first piece of advice is financial. Before opening, an owner must pay for equipment, furniture, supplies and staff. He recommends saving enough money to keep the business running for two or three months even if it does not immediately make a profit.</p>
+<p>The second issue is attracting customers. A good location helps, but the restaurant also needs a distinctive experience. This may come from unusual food, live music, original art or a special atmosphere. The writer visited many restaurants before deciding to serve traditional food, which was missing in his local area.</p>
+<p>Finally, people need to hear about the restaurant. Social media is useful, but traditional advertising still matters because not everyone uses social networks. Special events can also attract attention. Above all, the owner should show genuine enthusiasm for the food, the service and the overall experience.</p>
+</div>
+      <div id="sectionLabel" class="section-label"></div>
+      <div id="questionText" class="question-text"></div>
+      <div id="answerArea"></div>
+
+      <div class="actions">
+        <button id="prevBtn" class="secondary">← Previous</button>
+        <div>
+          <button id="reviewBtn" class="secondary">Mark for review</button>
+          <button id="nextBtn" class="primary">Next →</button>
+        </div>
+      </div>
+      <div class="status" id="questionStatus"></div>
+    </div>
+  </section>
+
+  <section id="finishScreen" class="card hidden">
+    <h2>Review your answers</h2>
+    <p id="finishInfo"></p>
+    <div id="markedList"></div>
+    <div class="actions">
+      <button id="backToTest" class="secondary">Return to test</button>
+      <button id="submitBtn" class="primary">Finish and send</button>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="card hidden">
+    <h2>Test completed</h2>
+    <div id="sendNotice"></div>
+    <div class="summary-grid" id="summaryGrid"></div>
+    <h3>Section results</h3>
+    <div id="sectionResults"></div>
+    <h3>Answer review</h3>
+    <div id="reviewResults"></div>
+    <div class="actions">
+      <button id="newAttemptBtn" class="secondary">Start a new attempt</button>
+      <button id="downloadHtmlBtn" class="primary">Download report</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"id": 1, "section": "Vocabulary", "type": "text", "prompt": "Complete the word: cauli_______", "answer": ["flower"], "tag": "food_words"}, {"id": 2, "section": "Vocabulary", "type": "text", "prompt": "Complete the sentence with one word: An ___ is a large purple vegetable.", "answer": ["aubergine", "eggplant"], "tag": "food_words"}, {"id": 3, "section": "Vocabulary", "type": "text", "prompt": "Complete the sentence with one word: The milk has turned ___, so don’t drink it.", "answer": ["sour"], "tag": "taste_adjectives"}, {"id": 4, "section": "Vocabulary", "type": "mcq", "prompt": "Which adjective is the opposite of spicy?", "options": ["ripe", "mild", "raw", "stale"], "answer": "mild", "tag": "taste_adjectives"}, {"id": 5, "section": "Vocabulary", "type": "text", "prompt": "Complete the sentence: I prefer ___ bread because white bread is too soft.", "answer": ["wholemeal", "whole-wheat", "whole wheat"], "tag": "food_collocations"}, {"id": 6, "section": "Vocabulary", "type": "mcq", "prompt": "Choose the best option: Let’s make a ___ salad with lettuce, tomatoes and radishes.", "options": ["tinned", "mixed", "home-made", "long-grain"], "answer": "mixed", "tag": "food_collocations"}, {"id": 7, "section": "Vocabulary", "type": "text", "prompt": "Complete the phrase: sparkling ___", "answer": ["water"], "tag": "food_collocations"}, {"id": 8, "section": "Vocabulary", "type": "text", "prompt": "Write the cooking verb: to cook food in hot oil = ___", "answer": ["fry"], "tag": "cooking_verbs"}, {"id": 9, "section": "Vocabulary", "type": "mcq", "prompt": "Which expression means ‘invent a recipe’?", "options": ["swap a dish", "book a table", "come up with a recipe", "go out for dinner"], "answer": "come up with a recipe", "tag": "unit_phrases"}, {"id": 10, "section": "Vocabulary", "type": "text", "prompt": "Complete the sentence with one word: The restaurant was so ___ that we had to wait for a table.", "answer": ["crowded", "packed"], "tag": "unit_phrases"}, {"id": 11, "section": "Vocabulary", "type": "word_order", "prompt": "Put the words in the correct order.", "items": ["I", "would", "like", "to", "book", "a", "table"], "answer": ["I", "would", "like", "to", "book", "a", "table"], "tag": "restaurant_phrases"}, {"id": 12, "section": "Vocabulary", "type": "word_order", "prompt": "Put the words in the correct order.", "items": ["We", "came", "without", "a", "reservation"], "answer": ["We", "came", "without", "a", "reservation"], "tag": "restaurant_phrases"}, {"id": 13, "section": "Question tags", "type": "text", "prompt": "Complete the question tag: You won’t add too much chilli, ___?", "answer": ["will you"], "tag": "question_tags"}, {"id": 14, "section": "Question tags", "type": "mcq", "prompt": "Let’s go out for dinner, ___?", "options": ["do we", "aren’t we", "shall we", "will we"], "answer": "shall we", "tag": "question_tags_special"}, {"id": 15, "section": "Question tags", "type": "text", "prompt": "Complete the question tag: Leo can’t cook at all, ___?", "answer": ["can he"], "tag": "question_tags"}, {"id": 16, "section": "Question tags", "type": "mcq", "prompt": "This isn’t the recipe you wanted, ___?", "options": ["did you", "was it", "is it", "isn’t it"], "answer": "is it", "tag": "question_tags"}, {"id": 17, "section": "Question tags", "type": "text", "prompt": "Complete the question tag: That cake was delicious, ___?", "answer": ["wasn't it", "wasn’t it"], "tag": "question_tags"}, {"id": 18, "section": "Question tags", "type": "mcq", "prompt": "Everybody likes home-made food, ___?", "options": ["doesn't he", "do they", "isn’t it", "don’t they"], "answer": "don’t they", "tag": "question_tags_indefinite"}, {"id": 19, "section": "Question tags", "type": "text", "prompt": "Complete the question tag: Nobody told you the recipe, ___?", "answer": ["did they"], "tag": "question_tags_indefinite"}, {"id": 20, "section": "Question tags", "type": "mcq", "prompt": "I shouldn’t mix this for too long, ___?", "options": ["will I", "do I", "shouldn’t I", "should I"], "answer": "should I", "tag": "question_tags"}, {"id": 21, "section": "Question tags", "type": "text", "prompt": "Complete the question tag: Alma couldn’t be a professional chef, ___?", "answer": ["could she"], "tag": "question_tags"}, {"id": 22, "section": "Question tags", "type": "text", "prompt": "Complete the question tag: Desmond made a mess in the kitchen, ___?", "answer": ["didn't he", "didn’t he"], "tag": "question_tags"}, {"id": 23, "section": "Future forms", "type": "text", "prompt": "Complete the sentence: By the end of the month, I ___ two kilos. (lose)", "answer": ["will have lost"], "tag": "future_perfect"}, {"id": 24, "section": "Future forms", "type": "mcq", "prompt": "At six p.m. Helen ___ in the kitchen.", "options": ["works", "will have worked", "will be working", "is going to work"], "answer": "will be working", "tag": "future_continuous"}, {"id": 25, "section": "Future forms", "type": "text", "prompt": "Complete the question: ___ my birthday cake by twelve o’clock? (you / bake)", "answer": ["will you have baked"], "tag": "future_perfect"}, {"id": 26, "section": "Future forms", "type": "mcq", "prompt": "This film ___ by seven o’clock.", "options": ["will be finishing", "finishes", "is finishing", "will have finished"], "answer": "will have finished", "tag": "future_perfect"}, {"id": 27, "section": "Future forms", "type": "text", "prompt": "Complete the sentence: This time tomorrow we ___ in the departure lounge. (sit)", "answer": ["will be sitting"], "tag": "future_continuous"}, {"id": 28, "section": "Future forms", "type": "mcq", "prompt": "I’ll let you know when your parcel ___ here.", "options": ["will get", "gets", "will have got", "is getting"], "answer": "gets", "tag": "present_after_when"}, {"id": 29, "section": "Future forms", "type": "text", "prompt": "Complete the sentence: Hurry up or everyone ___ by the time we arrive. (leave)", "answer": ["will have left"], "tag": "future_perfect"}, {"id": 30, "section": "Future forms", "type": "mcq", "prompt": "We ___ dinner at eight tomorrow, so call me later.", "options": ["will have had", "have", "will be having", "are have"], "answer": "will be having", "tag": "future_continuous"}, {"id": 31, "section": "Future forms", "type": "word_order", "prompt": "Put the words in the correct order.", "items": ["will", "you", "be", "cooking", "anything", "later", "?"], "answer": ["will", "you", "be", "cooking", "anything", "later", "?"], "tag": "future_continuous"}, {"id": 32, "section": "Future forms", "type": "word_order", "prompt": "Put the words in the correct order.", "items": ["will", "they", "have", "finished", "by", "Friday", "?"], "answer": ["will", "they", "have", "finished", "by", "Friday", "?"], "tag": "future_perfect"}, {"id": 33, "section": "Future forms", "type": "text", "prompt": "Complete the sentence: I’m sure she ___ me to lend her some money soon. (ask)", "answer": ["will ask", "is going to ask"], "tag": "future_forms"}, {"id": 34, "section": "Future forms", "type": "text", "prompt": "Complete the sentence: John ___ the cooking course by the end of June. (not complete)", "answer": ["will not have completed", "won't have completed", "won’t have completed"], "tag": "future_perfect"}, {"id": 35, "section": "Indirect questions", "type": "mcq", "prompt": "Choose the correct sentence.", "options": ["Can you tell me where is the restaurant?", "Can you tell me where the restaurant is?", "Can you tell me where does the restaurant be?", "Can you tell me where the restaurant?"], "answer": "Can you tell me where the restaurant is?", "tag": "indirect_questions"}, {"id": 36, "section": "Indirect questions", "type": "text", "prompt": "Complete the sentence: Could you tell me ___? (who / the chef / be)", "answer": ["who the chef is"], "tag": "indirect_questions"}, {"id": 37, "section": "Indirect questions", "type": "mcq", "prompt": "Complete the sentence: I’d like to know ___ onions in it.", "options": ["if are there", "whether are", "if there are", "are there"], "answer": "if there are", "tag": "indirect_yes_no"}, {"id": 38, "section": "Indirect questions", "type": "text", "prompt": "Complete the sentence: Do you know ___? (where / I / can / get / the best ice cream)", "answer": ["where i can get the best ice cream"], "tag": "indirect_questions"}, {"id": 39, "section": "Indirect questions", "type": "mcq", "prompt": "Choose the correct indirect question.", "options": ["Can you tell me what does the soup contain?", "Can you tell me what made the soup of?", "Can you tell me what the soup is made of?", "Can you tell me what is the soup made of?"], "answer": "Can you tell me what the soup is made of?", "tag": "indirect_questions"}, {"id": 40, "section": "Indirect questions", "type": "text", "prompt": "Complete the sentence: I’d like to know ___ nuts. (whether / the dish / contain)", "answer": ["whether the dish contains"], "tag": "indirect_yes_no"}, {"id": 41, "section": "Indirect questions", "type": "word_order", "prompt": "Put the words in the correct order.", "items": ["do", "you", "know", "what", "the", "sauce", "is"], "answer": ["do", "you", "know", "what", "the", "sauce", "is"], "tag": "indirect_questions"}, {"id": 42, "section": "Indirect questions", "type": "word_order", "prompt": "Put the words in the correct order.", "items": ["can", "you", "tell", "me", "if", "there", "are", "onions", "in", "it"], "answer": ["can", "you", "tell", "me", "if", "there", "are", "onions", "in", "it"], "tag": "indirect_yes_no"}, {"id": 43, "section": "Reading", "type": "tfng", "prompt": "The writer had wanted to become a chef since childhood.", "options": ["Not stated", "False", "True"], "answer": "True", "tag": "reading_detail"}, {"id": 44, "section": "Reading", "type": "tfng", "prompt": "The writer’s first restaurant job was well paid.", "options": ["True", "Not stated", "False"], "answer": "False", "tag": "reading_detail"}, {"id": 45, "section": "Reading", "type": "mcq", "prompt": "Why did some people think opening a restaurant was risky?", "options": ["The writer wanted to move abroad.", "There were already many restaurants nearby.", "The writer had never cooked before.", "The area had no customers."], "answer": "There were already many restaurants nearby.", "tag": "reading_detail"}, {"id": 46, "section": "Reading", "type": "mcq", "prompt": "What financial advice does the writer give?", "options": ["Pay staff only when business is good.", "Buy expensive furniture first.", "Save enough money to operate for a few months.", "Borrow as much as possible."], "answer": "Save enough money to operate for a few months.", "tag": "reading_detail"}, {"id": 47, "section": "Reading", "type": "mcq", "prompt": "What helped the writer decide what kind of restaurant to open?", "options": ["Studying social media adverts.", "Asking relatives to vote.", "Watching cooking programmes.", "Visiting many different restaurants."], "answer": "Visiting many different restaurants.", "tag": "reading_detail"}, {"id": 48, "section": "Reading", "type": "mcq", "prompt": "Why is traditional advertising still useful?", "options": ["It replaces good service.", "Some potential customers do not use social media.", "It is always free.", "It reaches only young people."], "answer": "Some potential customers do not use social media.", "tag": "reading_detail"}, {"id": 49, "section": "Reading", "type": "mcq", "prompt": "Choose the best heading for paragraph 3.", "options": ["Working with family members", "Creating a distinctive experience", "Finding cheaper ingredients", "Learning to cook at home"], "answer": "Creating a distinctive experience", "tag": "reading_heading"}, {"id": 50, "section": "Reading", "type": "order", "prompt": "Put the writer’s main recommendations in the order they appear in the text.", "items": ["Make the restaurant known to the public.", "Make sure you have enough money.", "Offer customers something distinctive."], "answer": ["Make sure you have enough money.", "Offer customers something distinctive.", "Make the restaurant known to the public."], "tag": "reading_order"}];
+const STORAGE_KEY = "eurika_unit4_challenge_download_report_v1";
+const REPORT_ENDPOINT = ""; // Paste your Google Apps Script Web App URL here.
+
+const state = {
+  studentName: "",
+  current: 0,
+  answers: {},
+  marked: {},
+  startedAt: null,
+  finishedAt: null,
+  completed: false,
+  sent: false
+};
+
+const $ = (id) => document.getElementById(id);
+
+function normalise(value) {
+  return String(value ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function saveState() {
+  $("saveStatus").textContent = "Saving…";
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  setTimeout(() => $("saveStatus").textContent = "Saved", 150);
+}
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return false;
+  try {
+    Object.assign(state, JSON.parse(raw));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function resetAll() {
+  if (!confirm("Delete the saved attempt and start again?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+function show(screenId) {
+  ["startScreen","testScreen","finishScreen","resultScreen"].forEach(id => $(id).classList.add("hidden"));
+  $(screenId).classList.remove("hidden");
+}
+
+function startTest() {
+  const name = $("studentName").value.trim();
+  if (!name) {
+    alert("Please enter your name.");
+    return;
+  }
+  state.studentName = name;
+  if (!state.startedAt) state.startedAt = new Date().toISOString();
+  state.completed = false;
+  saveState();
+  show("testScreen");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[state.current];
+  $("sectionLabel").textContent = q.section;
+  $("questionText").textContent = q.prompt;
+  $("counter").textContent = `Question ${state.current + 1} of ${QUESTIONS.length}`;
+  $("progressBar").style.width = `${((state.current + 1) / QUESTIONS.length) * 100}%`;
+  $("prevBtn").disabled = state.current === 0;
+  $("nextBtn").textContent = state.current === QUESTIONS.length - 1 ? "Review →" : "Next →";
+  $("reviewBtn").textContent = state.marked[q.id] ? "✓ Marked" : "Mark for review";
+  $("questionStatus").textContent = state.answers[q.id] ? "Answer saved" : "Not answered yet";
+  $("readingText").classList.toggle("hidden", q.section !== "Reading");
+  renderAnswer(q);
+}
+
+
+function shuffled(arr, seed) {
+  const a = [...arr];
+  let x = seed * 9301 + 49297;
+  for (let i = a.length - 1; i > 0; i--) {
+    x = (x * 233280 + 12345) % 2147483647;
+    const j = x % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderAnswer(q) {
+  const area = $("answerArea");
+  area.innerHTML = "";
+  const current = state.answers[q.id];
+
+  if (q.type === "mcq" || q.type === "tfng") {
+    const wrap = document.createElement("div");
+    wrap.className = "options";
+    shuffled(q.options, q.id).forEach(opt => {
+      const label = document.createElement("label");
+      label.className = "option";
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "q" + q.id;
+      input.value = opt;
+      input.checked = current === opt;
+      input.addEventListener("change", () => {
+        state.answers[q.id] = opt;
+        $("questionStatus").textContent = "Answer saved";
+        saveState();
+      });
+      const span = document.createElement("span");
+      span.textContent = opt;
+      label.append(input, span);
+      wrap.appendChild(label);
+    });
+    area.appendChild(wrap);
+  } else if (q.type === "text") {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "text-answer";
+    input.placeholder = "Type your answer";
+    input.value = current || "";
+    input.addEventListener("input", () => {
+      state.answers[q.id] = input.value;
+      $("questionStatus").textContent = input.value.trim() ? "Answer saved" : "Not answered yet";
+      saveState();
+    });
+    area.appendChild(input);
+  } else if (q.type === "word_order") {
+    const saved = Array.isArray(current) ? current : [];
+    if (q.prefix) {
+      const p = document.createElement("div");
+      p.className = "prefix";
+      p.textContent = q.prefix;
+      area.appendChild(p);
+    }
+    const builder = document.createElement("div");
+    builder.className = "sentence-builder";
+    const bank = document.createElement("div");
+    bank.className = "word-bank";
+    const source = shuffled(q.items, q.id);
+
+    function refresh() {
+      builder.innerHTML = "";
+      saved.forEach((word, idx) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "builder-chip";
+        chip.textContent = word;
+        chip.addEventListener("click", () => {
+          saved.splice(idx, 1);
+          state.answers[q.id] = [...saved];
+          saveState();
+          refresh();
+        });
+        builder.appendChild(chip);
+      });
+      bank.innerHTML = "";
+      const usedCounts = {};
+      saved.forEach(w => usedCounts[w] = (usedCounts[w] || 0) + 1);
+      const seenCounts = {};
+      source.forEach(word => {
+        seenCounts[word] = (seenCounts[word] || 0) + 1;
+        const isUsed = (usedCounts[word] || 0) >= seenCounts[word];
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "word-chip" + (isUsed ? " used" : "");
+        chip.textContent = word;
+        chip.disabled = isUsed;
+        chip.addEventListener("click", () => {
+          saved.push(word);
+          state.answers[q.id] = [...saved];
+          $("questionStatus").textContent = saved.length === q.items.length ? "Answer saved" : "Partly answered";
+          saveState();
+          refresh();
+        });
+        bank.appendChild(chip);
+      });
+    }
+    area.append(builder, bank);
+    refresh();
+  } else if (q.type === "order") {
+    const wrap = document.createElement("div");
+    wrap.className = "order-list";
+    const saved = Array.isArray(current) ? current : Array(q.items.length).fill("");
+    q.items.forEach((item, index) => {
+      const row = document.createElement("div");
+      row.className = "order-row";
+      const select = document.createElement("select");
+      select.innerHTML = '<option value="">—</option>' + q.items.map((_, i) => `<option value="${i+1}">${i+1}</option>`).join("");
+      select.value = saved.indexOf(item) >= 0 ? String(saved.indexOf(item) + 1) : "";
+      select.addEventListener("change", () => {
+        const all = [...wrap.querySelectorAll("select")];
+        const arr = Array(q.items.length).fill("");
+        all.forEach((s, i) => {
+          if (s.value) arr[Number(s.value)-1] = q.items[i];
+        });
+        state.answers[q.id] = arr;
+        $("questionStatus").textContent = arr.every(Boolean) ? "Answer saved" : "Partly answered";
+        saveState();
+      });
+      const text = document.createElement("div");
+      text.textContent = item;
+      row.append(select, text);
+      wrap.appendChild(row);
+    });
+    area.appendChild(wrap);
+  }
+}
+
+function nextQuestion() {
+  if (state.current === QUESTIONS.length - 1) {
+    showFinish();
+    return;
+  }
+  state.current += 1;
+  saveState();
+  renderQuestion();
+}
+
+function prevQuestion() {
+  if (state.current > 0) {
+    state.current -= 1;
+    saveState();
+    renderQuestion();
+  }
+}
+
+function toggleMark() {
+  const q = QUESTIONS[state.current];
+  state.marked[q.id] = !state.marked[q.id];
+  saveState();
+  renderQuestion();
+}
+
+function showFinish() {
+  const unanswered = QUESTIONS.filter(q => !hasAnswer(q, state.answers[q.id]));
+  const marked = QUESTIONS.filter(q => state.marked[q.id]);
+  $("finishInfo").textContent = unanswered.length
+    ? `You have ${unanswered.length} unanswered question(s).`
+    : "All questions have an answer.";
+  $("markedList").innerHTML = marked.length
+    ? `<p><strong>Marked for review:</strong> ${marked.map(q => q.id).join(", ")}</p>`
+    : "<p>No questions are marked for review.</p>";
+  show("finishScreen");
+}
+
+function hasAnswer(q, value) {
+  if (q.type === "order" || q.type === "word_order") return Array.isArray(value) && value.length === q.answer.length && value.every(Boolean);
+  return normalise(value) !== "";
+}
+
+function isCorrect(q, value) {
+  if (q.type === "text") {
+    return q.answer.some(a => normalise(a) === normalise(value));
+  }
+  if (q.type === "order" || q.type === "word_order") {
+    return Array.isArray(value) && JSON.stringify(value) === JSON.stringify(q.answer);
+  }
+  return value === q.answer;
+}
+
+function buildReport() {
+  const details = QUESTIONS.map(q => {
+    const value = state.answers[q.id] ?? "";
+    return {
+      id: q.id,
+      section: q.section,
+      tag: q.tag,
+      prompt: q.prompt,
+      studentAnswer: value,
+      correctAnswer: q.answer,
+      correct: isCorrect(q, value),
+      markedForReview: !!state.marked[q.id]
+    };
+  });
+  const correct = details.filter(d => d.correct).length;
+  const bySection = {};
+  details.forEach(d => {
+    bySection[d.section] ||= {correct:0,total:0};
+    bySection[d.section].total += 1;
+    if (d.correct) bySection[d.section].correct += 1;
+  });
+  return {
+    test: "Focus 3 — Unit 4 Challenge",
+    studentName: state.studentName,
+    startedAt: state.startedAt,
+    finishedAt: state.finishedAt,
+    durationSeconds: Math.max(0, Math.round((new Date(state.finishedAt) - new Date(state.startedAt)) / 1000)),
+    score: correct,
+    total: QUESTIONS.length,
+    percent: Math.round(correct / QUESTIONS.length * 100),
+    bySection,
+    details
+  };
+}
+
+function formatDuration(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m} min ${s} sec`;
+}
+
+function downloadReport(report) {
+  const blob = new Blob([JSON.stringify(report, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `eurika_${report.studentName.replace(/[^a-z0-9а-яё_-]+/gi,"_")}_unit4_result.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+
+function buildPrintableReportHtml(report) {
+  const sectionRows = Object.entries(report.bySection).map(([name, v]) =>
+    `<tr><td>${escapeHtml(name)}</td><td>${v.correct} / ${v.total}</td></tr>`
+  ).join("");
+
+  const answerRows = report.details.map(d => `
+    <div class="answer ${d.correct ? "ok" : "bad"}">
+      <div class="q"><strong>${d.id}. ${escapeHtml(d.prompt)}</strong></div>
+      <div><strong>Student answer:</strong> ${escapeHtml(formatAnswer(d.studentAnswer))}</div>
+      <div><strong>Correct answer:</strong> ${escapeHtml(formatAnswer(d.correctAnswer))}</div>
+      <div class="result">${d.correct ? "Correct" : "Incorrect"}</div>
+    </div>
+  `).join("");
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(report.studentName)} — Unit 4 Challenge Report</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f5f7fb;color:#172033}
+.wrap{max-width:900px;margin:0 auto;padding:24px}
+.card{background:#fff;border:1px solid #dfe4ee;border-radius:16px;padding:20px;margin-bottom:16px}
+h1{margin:0 0 8px}.meta{color:#677085}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.metric{border:1px solid #dfe4ee;border-radius:12px;padding:14px}
+.metric strong{display:block;font-size:24px;margin-top:4px}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #dfe4ee;text-align:left}
+.answer{border-radius:12px;padding:14px;margin:10px 0;border:1px solid #dfe4ee}
+.answer.ok{background:#e9f7ef}.answer.bad{background:#fdecec}.q{margin-bottom:8px}.result{font-weight:700;margin-top:8px}
+@media print{body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>Focus 3 — Unit 4 Challenge</h1>
+    <div class="meta">Student: ${escapeHtml(report.studentName)}</div>
+    <div class="meta">Completed: ${escapeHtml(report.finishedAt)}</div>
+  </div>
+  <div class="card"><div class="grid">
+    <div class="metric"><span>Score</span><strong>${report.score} / ${report.total}</strong></div>
+    <div class="metric"><span>Percentage</span><strong>${report.percent}%</strong></div>
+    <div class="metric"><span>Time</span><strong>${formatDuration(report.durationSeconds)}</strong></div>
+  </div></div>
+  <div class="card"><h2>Section results</h2><table><thead><tr><th>Section</th><th>Result</th></tr></thead><tbody>${sectionRows}</tbody></table></div>
+  <div class="card"><h2>Answer review</h2>${answerRows}</div>
+</div>
+</body>
+</html>`;
+}
+
+function downloadHtmlReport() {
+  const report = buildReport();
+  const html = buildPrintableReportHtml(report);
+  const blob = new Blob([html], {type:"text/html;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `eurika_${report.studentName.replace(/[^a-z0-9а-яё_-]+/gi,"_")}_unit4_report.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function startNewAttempt() {
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+async function finishAndSend() {
+  if (!state.finishedAt) state.finishedAt = new Date().toISOString();
+  state.completed = true;
+  saveState();
+  const report = buildReport();
+  const message = '<div class="notice" style="background:#e9f7ef;color:#145c36">The test is complete. Download the report and send the HTML file to your teacher.</div>';
+  renderResults(report, message);
+}
+
+function renderResults(report, message) {
+  show("resultScreen");
+  $("sendNotice").innerHTML = message;
+  $("summaryGrid").innerHTML = `
+    <div class="metric"><span>Score</span><strong>${report.score} / ${report.total}</strong></div>
+    <div class="metric"><span>Percentage</span><strong>${report.percent}%</strong></div>
+    <div class="metric"><span>Time</span><strong>${formatDuration(report.durationSeconds)}</strong></div>
+  `;
+  $("sectionResults").innerHTML = Object.entries(report.bySection).map(([name, v]) =>
+    `<div class="review-item"><strong>${name}</strong>: ${v.correct} / ${v.total}</div>`
+  ).join("");
+
+  $("reviewResults").innerHTML = report.details.map(d => `
+    <div class="review-item">
+      <div><strong>${d.id}. ${escapeHtml(d.prompt)}</strong></div>
+      <div class="${d.correct ? "correct" : "wrong"}">${d.correct ? "Correct" : "Incorrect"}</div>
+      <div>Your answer: ${escapeHtml(formatAnswer(d.studentAnswer))}</div>
+      ${d.correct ? "" : `<div>Correct answer: ${escapeHtml(formatAnswer(d.correctAnswer))}</div>`}
+    </div>
+  `).join("");
+}
+
+function formatAnswer(value) {
+  if (Array.isArray(value)) return value.join(" → ");
+  return value || "—";
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]));
+}
+
+$("startBtn").addEventListener("click", startTest);
+$("nextBtn").addEventListener("click", nextQuestion);
+$("prevBtn").addEventListener("click", prevQuestion);
+$("reviewBtn").addEventListener("click", toggleMark);
+$("backToTest").addEventListener("click", () => { show("testScreen"); renderQuestion(); });
+$("submitBtn").addEventListener("click", finishAndSend);
+$("resetTop").addEventListener("click", resetAll);
+$("downloadHtmlBtn").addEventListener("click", downloadHtmlReport);
+$("newAttemptBtn").addEventListener("click", startNewAttempt);
+
+const hadSaved = loadState();
+if (hadSaved && state.studentName) {
+  $("studentName").value = state.studentName;
+  if (state.completed) {
+    const report = buildReport();
+    renderResults(report, state.sent
+      ? '<div class="notice" style="background:#e9f7ef;color:#145c36">This attempt has already been completed and sent.</div>'
+      : '<div class="notice">This attempt has already been completed.</div>');
+  } else {
+    $("resumeNotice").classList.remove("hidden");
+    $("resumeNotice").textContent = `Saved attempt found: question ${state.current + 1} of ${QUESTIONS.length}. Press Start test to continue.`;
+    $("startBtn").textContent = "Continue test";
+  }
+}
+</script>
+</body>
+</html>
